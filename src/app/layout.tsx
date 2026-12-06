@@ -5,6 +5,11 @@ export const metadata: Metadata = {
   title: 'Asterismo',
   description: 'Liga letras como quem liga estrelas e descobre as palavras escondidas no céu.',
   manifest: '/manifest.json',
+  icons: {
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/icon-192.png', sizes: '192x192' }],
+    apple: '/apple-touch-icon.png',
+  },
+  appleWebApp: { capable: true, title: 'Asterismo', statusBarStyle: 'black-translucent' },
 }
 
 export const viewport = {

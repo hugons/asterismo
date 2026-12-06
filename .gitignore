@@ -13,9 +13,6 @@
 /dist
 /.next
 /out
-/public/
-!public/manifest.json
-!public/service-worker.js
 
 # misc
 .DS_Store
