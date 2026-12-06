@@ -1,0 +1,48 @@
+{
+  "id": "cheira-a-mar",
+  "number": 4,
+  "date": "2026-12-08",
+  "title": "Cheira a Mar",
+  "theme": "Mar",
+  "size": 4,
+  "grid": "SSER\nIACR\nDNAO\nOMFL",
+  "words": [
+    {
+      "key": "alforreca",
+      "display": "ALFORRECA",
+      "clue": "Ninguém a quer encontrar a nadar ao seu lado",
+      "path": [[2,2],[3,3],[3,2],[2,3],[1,3],[0,3],[0,2],[1,2],[1,1]]
+    },
+    {
+      "key": "maresia",
+      "display": "MARESIA",
+      "clue": "O cheiro que se sente junto à costa",
+      "path": [[3,1],[2,2],[1,3],[0,2],[0,1],[1,0],[1,1]]
+    },
+    {
+      "key": "ressaca",
+      "display": "RESSACA",
+      "clue": "Mar agitado, com ondas fortes a rebentar na praia (e não é a do dia seguinte!)",
+      "path": [[0,3],[0,2],[0,1],[0,0],[1,1],[1,2],[2,2]]
+    },
+    {
+      "key": "ancora",
+      "display": "ANCORA",
+      "name": "ÂNCORA",
+      "clue": "Prende o barco ao fundo",
+      "path": [[1,1],[2,1],[1,2],[2,3],[1,3],[2,2]]
+    },
+    {
+      "key": "farol",
+      "display": "FAROL",
+      "clue": "Dá luz aos navios durante a noite",
+      "path": [[3,2],[2,2],[1,3],[2,3],[3,3]]
+    },
+    {
+      "key": "onda",
+      "display": "ONDA",
+      "clue": "Faz a alegria dos surfistas",
+      "path": [[3,0],[2,1],[2,0],[1,1]]
+    }
+  ]
+}
