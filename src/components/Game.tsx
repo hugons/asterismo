@@ -10,6 +10,9 @@ interface GameProps {
 
 type Cell = [number, number]
 
+// Nome para mostrar: com acentos se existir, senão as letras da grelha.
+const shown = (w: Word) => (w.name ?? w.display).normalize('NFC')
+
 const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`
 const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1]
 const adjacent = (a: Cell, b: Cell) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1
@@ -247,7 +250,7 @@ export default function Game({ puzzle }: GameProps) {
         <div className="slots slots-win">
           {words.map(w => (
             <div key={w.key} className="slot">
-              {w.display.split('').map((l, i) => <i key={i} className="lit">{l}</i>)}
+              {[...shown(w)].map((l, i) => <i key={i} className="lit">{l}</i>)}
             </div>
           ))}
         </div>
@@ -311,8 +314,8 @@ export default function Game({ puzzle }: GameProps) {
 
       <div className="slots" ref={slotsRef}>
         {words.map(w => (
-          <div key={w.key} className="slot" data-key={w.key} aria-label={found.has(w.key) ? w.display : `${w.display.length} letras`}>
-            {w.display.split('').map((l, i) => (found.has(w.key) ? <i key={i} className="lit">{l}</i> : <i key={i} />))}
+          <div key={w.key} className="slot" data-key={w.key} aria-label={found.has(w.key) ? shown(w) : `${w.display.length} letras`}>
+            {[...shown(w)].map((l, i) => (found.has(w.key) ? <i key={i} className="lit">{l}</i> : <i key={i} />))}
           </div>
         ))}
       </div>
