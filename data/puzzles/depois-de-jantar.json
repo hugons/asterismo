@@ -1,0 +1,50 @@
+{
+  "id": "depois-de-jantar",
+  "number": 2,
+  "date": "2026-12-06",
+  "title": "Depois de Jantar…",
+  "theme": "Serão",
+  "size": 4,
+  "grid": "ORAO\nVCEG\nILAS\nODOB",
+  "words": [
+    {
+      "key": "gelados",
+      "display": "GELADOS",
+      "clue": "Para refrescar, no plural",
+      "path": [[1,3],[1,2],[2,1],[2,2],[3,1],[3,2],[2,3]]
+    },
+    {
+      "key": "bagaco",
+      "display": "BAGACO",
+      "name": "BAGAÇO",
+      "clue": "Para \"fazer a digestão\" à moda antiga",
+      "path": [[3,3],[2,2],[1,3],[0,2],[1,1],[0,0]]
+    },
+    {
+      "key": "licor",
+      "display": "LICOR",
+      "clue": "Num cálice pequenino",
+      "path": [[2,1],[2,0],[1,1],[0,0],[0,1]]
+    },
+    {
+      "key": "serao",
+      "display": "SERAO",
+      "name": "SERÃO",
+      "clue": "Ficar à conversa pela noite dentro",
+      "path": [[2,3],[1,2],[0,1],[0,2],[0,3]]
+    },
+    {
+      "key": "loica",
+      "display": "LOICA",
+      "name": "LOIÇA",
+      "clue": "Alguém tem de a lavar",
+      "path": [[2,1],[3,0],[2,0],[1,1],[0,2]]
+    },
+    {
+      "key": "livro",
+      "display": "LIVRO",
+      "clue": "Para quem prefere ler a ver televisão",
+      "path": [[2,1],[2,0],[1,0],[0,1],[0,0]]
+    }
+  ]
+}

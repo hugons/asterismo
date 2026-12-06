@@ -1,17 +1,11 @@
-import { readdirSync, readFileSync } from 'fs'
-import { join } from 'path'
 import Link from 'next/link'
-import { Puzzle } from '@/types/puzzle'
+import { publicados } from '@/lib/puzzles'
+
+// Cada puzzle só aparece no catálogo a partir do seu dia.
+export const dynamic = 'force-dynamic'
 
 export default function Catalogo() {
-  const puzzlesDir = join(process.cwd(), 'data', 'puzzles')
-  const puzzles = readdirSync(puzzlesDir)
-    .filter(file => file.endsWith('.json'))
-    .sort()
-    .map(file => {
-      const p: Puzzle = JSON.parse(readFileSync(join(puzzlesDir, file), 'utf8'))
-      return { id: file.replace('.json', ''), title: p.title, words: p.words.length }
-    })
+  const puzzles = publicados().reverse()
 
   return (
     <main className="screen">
@@ -26,8 +20,8 @@ export default function Catalogo() {
         {puzzles.map(p => (
           <li key={p.id}>
             <Link href={`/jogo/${p.id}`}>
-              <span>{p.title}</span>
-              <span className="meta">{p.words} palavras</span>
+              <span><span className="num">Nº {p.number}</span>{p.title}</span>
+              <span className="meta">{p.words.length} palavras</span>
             </Link>
           </li>
         ))}

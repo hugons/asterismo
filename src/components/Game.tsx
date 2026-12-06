@@ -6,6 +6,8 @@ import { Puzzle, Word } from '@/types/puzzle'
 
 interface GameProps {
   puzzle: Puzzle
+  /** Não há puzzle marcado para hoje; este é o último publicado. */
+  aviso?: boolean
 }
 
 type Cell = [number, number]
@@ -25,7 +27,7 @@ function BackIcon() {
   )
 }
 
-export default function Game({ puzzle }: GameProps) {
+export default function Game({ puzzle, aviso = false }: GameProps) {
   const grid = useMemo(() => puzzle.grid.split('\n').map(row => row.split('')), [puzzle.grid])
   const size = puzzle.size
   // Ordem estável para os slots, sem mexer nos dados recebidos.
@@ -199,15 +201,18 @@ export default function Game({ puzzle }: GameProps) {
     if (d.moved || d.confirm) submit(path)
   }
 
-  // Dica progressiva: cada toque acende mais uma letra do caminho e custa 10 segundos.
+  // Dica progressiva, 10 segundos cada: a primeira mostra a pista da palavra (se houver),
+  // as seguintes acendem mais uma letra do caminho. n = -1 quer dizer só a pista.
   const onHint = () => {
     const word = words.find(w => !found.has(w.key))
     if (!word) return
-    const n = hint?.key === word.key ? Math.min(hint.n + 1, word.path.length - 1) : 0
+    const n = hint?.key === word.key ? Math.min(hint.n + 1, word.path.length - 1) : word.clue ? -1 : 0
     setHint({ key: word.key, n, tick: Date.now() })
     setTime(t => t + 10)
-    setToast('Dica · +10 segundos')
+    setToast(n === -1 ? 'Pista · +10 segundos' : 'Dica · +10 segundos')
   }
+
+  const clue = hint && !found.has(hint.key) ? puzzle.words.find(x => x.key === hint.key)?.clue : undefined
 
   const hinted = (r: number, c: number) => {
     if (!hint) return false
@@ -216,7 +221,7 @@ export default function Game({ puzzle }: GameProps) {
   }
 
   const share = async () => {
-    const text = `Asterismo · ${puzzle.title}\n✦ ${fmt(time)} ✦\n${'●'.repeat(puzzle.words.length)}`
+    const text = `Asterismo Nº ${puzzle.number} · ${puzzle.title}\n✦ ${fmt(time)} ✦\n${'●'.repeat(puzzle.words.length)}`
     try {
       if (navigator.share) await navigator.share({ title: 'Asterismo', text })
       else {
@@ -274,9 +279,11 @@ export default function Game({ puzzle }: GameProps) {
         </button>
       </div>
 
-      <h1 className="theme">{puzzle.title}</h1>
+      <h1 className="theme">Nº {puzzle.number} · {puzzle.title}</h1>
+      {aviso && <p className="aviso">Ainda não há puzzle para hoje. O próximo vem a caminho.</p>}
       <p className={`word ${bad ? 'bad' : ''}`} aria-live="polite">{letters}</p>
       <p className={`msg ${bad ? 'show' : ''}`}>Essa palavra não está no céu</p>
+      <p className={`clue ${clue ? 'show' : ''}`} aria-live="polite">{clue && `${[...(words.find(w => w.key === hint?.key)?.display ?? '')].length} letras · ${clue}`}</p>
 
       <div className="spacer" />
       <div
