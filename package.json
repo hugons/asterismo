@@ -1,5 +1,5 @@
 {
-  "name": "newsalad",
+  "name": "asterismo",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -16,14 +16,14 @@
     "react-dom": "^18"
   },
   "devDependencies": {
-    "typescript": "^5",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",
+    "autoprefixer": "^10.0.1",
     "eslint": "^8",
     "eslint-config-next": "14.2.35",
+    "postcss": "^8.0.0",
     "tailwindcss": "^3.3.0",
-    "autoprefixer": "^10.0.1",
-    "postcss": "^8.0.0"
+    "typescript": "^5"
   }
 }

@@ -1,240 +1,72 @@
-# New Salad - Jogo de Palavras
+# Asterismo · contexto do código
 
-## 📋 Resumo do Projeto
+Jogo de palavras em Next.js 14 (App Router), React 18 e TypeScript. Produção em https://asterismo.vercel.app; a Vercel publica cada push para `main`.
 
-New Salad é uma aplicação web de jogo de palavras inspirada no Word Salad, desenvolvida em Next.js 14 com React 18 e TypeScript. O jogo permite aos utilizadores encontrar palavras escondidas numa grelha, com funcionalidades avançadas como validação em tempo real, timer, partilha de resultados e PWA instalável.
-
-## 🎯 Funcionalidades Implementadas
-
-### ✅ Funcionalidades Core
-- **Jogo Diário**: Puzzle que muda automaticamente todos os dias baseado na data
-- **Múltiplos Puzzles**: Suporte para diferentes temas (capitais, animais, teste)
-- **Seleção Inteligente**: Drag & drop ou click para selecionar palavras
-- **Validação Automática**: Verifica se o caminho e letras correspondem à palavra
-- **Timer em Tempo Real**: Cronómetro que conta o tempo de jogo
-- **Sistema de Pontuação**: Guarda melhores tempos localmente
-
-### ✅ Funcionalidades Avançadas
-- **Partilha de Resultados**: Gera grid emoji + tempo para partilhar
-- **Dicas**: Mostra primeira letra de palavras não encontradas
-- **Leaderboard Local**: Armazenamento de melhores tempos no dispositivo
-- **PWA Completa**: Instalável offline com manifest e service worker
-- **Responsive Design**: Funciona perfeitamente em mobile e desktop
-- **Fade Out Inteligente**: Letras desaparecem quando não necessárias
-- **Suporte Touch**: Otimizado para dispositivos móveis
-
-### ✅ UX/UI
-- **Interface Intuitiva**: Design limpo com Tailwind CSS
-- **Feedback Visual**: Destaque de seleção e palavras encontradas
-- **Animações Suaves**: Transições CSS para melhor experiência
-- **Português de Portugal**: Linguagem nativa
-
-## 🏗️ Arquitetura do Projeto
-
-### 📁 Estrutura de Ficheiros
+## Estrutura
 
 ```
-newSalad/
-├── data/
-│   └── puzzles/
-│       ├── capitais-001.json    # Puzzle das capitais
-│       ├── bears-001.json       # Puzzle dos ursos
-│       └── test-001.json        # Puzzle de teste
+asterismo/
+├── data/puzzles/*.json          # um ficheiro por puzzle; o nome do ficheiro é o id
 ├── public/
-│   └── manifest.json            # PWA manifest
-├── src/
-│   ├── app/
-│   │   ├── diario/
-│   │   │   └── page.tsx         # Página do puzzle diário
-│   │   ├── jogo/
-│   │   │   └── [id]/
-│   │   │       └── page.tsx     # Página dinâmica de puzzles
-│   │   ├── catalogo/
-│   │   │   └── page.tsx         # Catálogo de puzzles
-│   │   ├── layout.tsx           # Layout principal
-│   │   ├── page.tsx             # Página inicial
-│   │   └── globals.css          # Estilos globais
-│   ├── components/
-│   │   └── Game.tsx             # Componente principal do jogo
-│   └── types/
-│       └── puzzle.ts            # Tipos TypeScript
-├── package.json                  # Dependências
-├── next.config.js               # Configuração Next.js
-├── tsconfig.json                # Configuração TypeScript
-├── tailwind.config.js           # Configuração Tailwind
-└── postcss.config.js            # Configuração PostCSS
+│   ├── manifest.json            # PWA
+│   ├── service-worker.js        # cache: rede primeiro nas páginas, cache primeiro nos estáticos
+│   ├── register-sw.js
+│   └── icon*.png, icon.svg, apple-touch-icon.png
+├── scripts/validate-puzzles.js  # corre no prebuild
+└── src/
+    ├── app/
+    │   ├── page.tsx             # home: logo, frase, Puzzle do dia, Catálogo
+    │   ├── diario/page.tsx      # redireciona para o puzzle do dia (force-dynamic)
+    │   ├── catalogo/page.tsx    # lista de puzzles com título e nº de palavras
+    │   ├── jogo/[id]/page.tsx   # lê o JSON e passa ao Game
+    │   ├── layout.tsx           # metadata, fonte Inter, fundo de estrelas
+    │   └── globals.css          # todo o visual (classes CSS simples, direção "Noite")
+    ├── components/Game.tsx      # jogo, erro, partículas, dica, vitória
+    └── types/puzzle.ts
 ```
 
-### 🗂️ Formato dos Dados
-
-Cada puzzle é um ficheiro JSON com a seguinte estrutura:
+## Formato de um puzzle
 
 ```json
 {
-  "id": "capitais-001",
-  "title": "Capitais do Mundo",
-  "theme": "Capitais",
+  "id": "terras-001",
+  "title": "Terras de Portugal",
+  "theme": "Terras",
   "size": 4,
-  "grid": "PARE\nBIMO\nALSY\nCTOK",
+  "grid": "DAOA\nPORP\nIENI\nUASV",
   "words": [
-    {
-      "key": "paris",
-      "display": "PARIS",
-      "path": [[0,0],[0,1],[0,2],[1,1],[2,2]]
-    }
+    { "key": "piodao", "display": "PIODAO", "name": "PIODÃO", "path": [[1,0],[2,0],[1,1],[0,0],[0,1],[0,2]] }
   ]
 }
 ```
 
-- **id**: Identificador único do puzzle
-- **title**: Título do puzzle
-- **theme**: Tema/categoria
-- **size**: Dimensão da grelha (NxN)
-- **grid**: String com quebras de linha representando a grelha
-- **words**: Array de palavras com chave, display e caminho
+- `id` igual ao nome do ficheiro.
+- `grid`: 4 linhas de 4 letras, sem acentos.
+- `display`: a palavra com as letras da grelha.
+- `name` (opcional): a palavra com acentos, só para mostrar. Sem acentos tem de dar o `display`.
+- `path`: casas `[linha, coluna]` por ordem. Vizinhas, diagonais incluídas, sem repetir casas.
 
-## 🛠️ Tecnologias Utilizadas
+`npm run validate` verifica tudo isto. Também corre sozinho antes de `npm run build`.
 
-### Frontend
-- **Next.js 14**: Framework React com App Router
-- **React 18**: Biblioteca para interfaces
-- **TypeScript**: Tipagem estática
-- **Tailwind CSS**: Framework CSS utilitário
+## Regras do jogo (no código)
 
-### Funcionalidades
-- **PWA**: Progressive Web App com manifest
-- **Local Storage**: Persistência de dados locais
-- **Touch Events**: Suporte nativo para mobile
-- **CSS Transitions**: Animações suaves
+- **Casas partilhadas:** uma casa pode pertencer a várias palavras.
+- **Fade:** uma casa fica visível enquanto o `path` de alguma palavra por encontrar passar por ela. Só as visíveis são selecionáveis.
+- **Validação:** aceita qualquer caminho válido que soletre uma palavra por encontrar, não só o `path` do JSON.
+- **Dica:** acende progressivamente o `path` da primeira palavra por encontrar. Soma 10 s.
+- **Puzzle do dia:** dias desde 1970 na hora de Lisboa, módulo do número de puzzles (ordenados por id).
+- **Recordes:** `localStorage` com a chave `newsalad-<id>`. Ficou o nome antigo para não se perderem os tempos já guardados.
 
-### Desenvolvimento
-- **ESLint**: Linting de código
-- **PostCSS**: Processamento CSS
-- **Autoprefixer**: Prefixos CSS automáticos
+## Comandos
 
-## 🚀 Como Executar
-
-### Pré-requisitos
-- Node.js 18+
-- npm ou yarn
-
-### Instalação
 ```bash
-# Clonar repositório
-git clone <repo-url>
-cd newSalad
-
-# Instalar dependências
-npm install
-
-# Executar em desenvolvimento
-npm run dev
+npm run dev        # desenvolvimento
+npm run validate   # valida os puzzles
+npm run build      # valida e faz o build
 ```
 
-### Acesso
-- **Página Inicial**: http://localhost:3000
-- **Jogo Diário**: http://localhost:3000/diario
-- **Catálogo**: http://localhost:3000/catalogo
-- **Puzzle Específico**: http://localhost:3000/jogo/[id]
+## Por fazer
 
-## 🎮 Como Jogar
-
-1. **Seleção**: Arraste o dedo/mouse ou clique nas letras adjacentes
-2. **Validação**: O jogo verifica automaticamente se é uma palavra válida
-3. **Feedback**: Palavras encontradas aparecem na lista
-4. **Desaparecimento**: Letras não necessárias desaparecem com fade out
-5. **Vitória**: Quando encontrares todas as palavras
-
-## 🔧 Funcionalidades Técnicas
-
-### Validação de Palavras
-- Verifica se o caminho selecionado corresponde ao caminho armazenado
-- Confirma se as letras formam exatamente a palavra
-- Suporte para caminhos complexos (não só linhas retas)
-
-### Sistema de Fade Out
-- Calcula em tempo real quais letras são necessárias
-- Aplica transição CSS suave de 2 segundos
-- Remove interações de letras invisíveis
-
-### PWA
-- Manifest configurado para instalação
-- Funciona offline para puzzles carregados
-- Design responsivo otimizado
-
-### Persistência
-- Melhores tempos guardados em localStorage
-- Estado do jogo mantido durante sessão
-- Suporte para múltiplos puzzles
-
-## 📊 Algoritmos Implementados
-
-### Verificação de Adjacência
-```typescript
-const dr = Math.abs(row - last[0])
-const dc = Math.abs(col - last[1])
-if (dr <= 1 && dc <= 1 && !(dr === 0 && dc === 0)) {
-  // Adjacente
-}
-```
-
-### Validação de Palavras
-```typescript
-const pathStr = currentPath.map(([r, c]) => `${r},${c}`).join(';')
-const wordLetters = currentPath.map(([r, c]) => grid[r][c]).join('')
-const matchedWord = puzzle.words.find(word =>
-  word.path.join(';') === pathStr &&
-  word.display === wordLetters
-)
-```
-
-### Visibilidade de Letras
-```typescript
-const isLetterVisible = (row: number, col: number) => {
-  return puzzle.words.some(word =>
-    !foundWords.has(word.key) &&
-    word.path.some(([r, c]) => r === row && c === col)
-  )
-}
-```
-
-## 🎯 Melhorias Futuras
-
-- [ ] Sistema de utilizadores e leaderboard global
-- [ ] Mais temas de puzzles
-- [ ] Modo multiplayer
-- [ ] Dificuldade progressiva
-- [ ] Suporte para diferentes idiomas
-- [ ] Animações mais avançadas
-- [ ] Sons e efeitos sonoros
-
-## 📝 Notas de Desenvolvimento
-
-### Decisões Técnicas
-- **Next.js App Router**: Para melhor performance e SEO
-- **Client Components**: Para interatividade complexa
-- **Tailwind CSS**: Para desenvolvimento rápido e consistente
-- **TypeScript**: Para melhor manutenção e debugging
-
-### Otimizações
-- **Lazy Loading**: Componentes carregados sob demanda
-- **Memoização**: Prevenção de re-renders desnecessários
-- **CSS Transitions**: Animações performáticas
-- **Touch Optimization**: Experiência nativa em mobile
-
-## 🤝 Contribuição
-
-Para contribuir:
-1. Fork o projeto
-2. Cria uma branch para a feature
-3. Commit das mudanças
-4. Push para a branch
-5. Abre um Pull Request
-
-## 📄 Licença
-
-Este projeto é open source sob a licença MIT.
-
----
-
-**Desenvolvido com ❤️ para amantes de jogos de palavras!**
+- Acessibilidade: jogar com teclado, `aria` nas casas, anunciar palavras encontradas.
+- Service worker: garantir que guarda os ficheiros do Next para jogar offline sem depender da cache do browser.
+- Puzzle do dia sem rede: hoje cai para a home.
