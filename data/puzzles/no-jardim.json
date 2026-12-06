@@ -1,0 +1,54 @@
+{
+  "id": "no-jardim",
+  "number": 1,
+  "date": "2026-12-04",
+  "title": "No Jardim",
+  "theme": "Jardim",
+  "size": 4,
+  "grid": "ADLI\nAIOV\nRMRE\nGAIO",
+  "words": [
+    {
+      "key": "margarida",
+      "display": "MARGARIDA",
+      "clue": "Bem-me-quer, mal-me-quer, pétala a pétala",
+      "path": [[2,1],[1,0],[2,0],[3,0],[3,1],[2,2],[1,1],[0,1],[0,0]
+      ]
+    },
+    {
+      "key": "limoeiro",
+      "display": "LIMOEIRO",
+      "clue": "Árvore de fruto amarelo e azedo",
+      "path": [[0,2],[1,1],[2,1],[1,2],[2,3],[3,2],[2,2],[3,3]
+      ]
+    },
+    {
+      "key": "oliveira",
+      "display": "OLIVEIRA",
+      "clue": "Árvore que dá azeitonas",
+      "path": [[1,2],[0,2],[0,3],[1,3],[2,3],[3,2],[2,2],[3,1]
+      ]
+    },
+    {
+      "key": "lirio",
+      "display": "LIRIO",
+      "name": "LÍRIO",
+      "clue": "Flor elegante, muitas vezes branca",
+      "path": [[0,2],[1,1],[2,2],[3,2],[3,3]
+      ]
+    },
+    {
+      "key": "grilo",
+      "display": "GRILO",
+      "clue": "Canta nas noites de verão, escondido na relva",
+      "path": [[3,0],[2,0],[1,1],[0,2],[1,2]
+      ]
+    },
+    {
+      "key": "ramo",
+      "display": "RAMO",
+      "clue": "Sai do tronco, ou junta flores para oferecer",
+      "path": [[2,0],[1,0],[2,1],[1,2]
+      ]
+    }
+  ]
+}
