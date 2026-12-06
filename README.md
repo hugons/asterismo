@@ -1,47 +1,34 @@
-# Salada — O Jogo de Palavras
+# Asterismo
 
-Uma experiência de jogo interativa e desafiante onde o objetivo é descobrir palavras escondidas numa grelha de letras.
+Liga letras como quem liga estrelas e descobre as palavras escondidas no céu.
 
-## 🚀 Funcionalidades
+👉 **Jogar:** [asterismo.vercel.app](https://asterismo.vercel.app)
 
-* **Quebra-Cabeças de Palavras:** Desafia o teu vocabulário encontrando palavras relacionadas com diversos temas numa grelha de letras baralhadas.
-* **Mecânicas de Progressão:** Inclui contadores de tempo para desafiar a tua rapidez, além de indicar o número de letras das palavras que faltam descobrir.
-* **Sistema de Dicas:** Integra um botão de ajuda para aqueles momentos mais difíceis, melhorando a jogabilidade e acessibilidade.
-* **Interface Clean & Intuitiva:** Desenvolvido com foco no design de interface (UI) e na experiência do utilizador (UX) para uma navegação fluida e envolvente.
+## Como se joga
 
-## 🔗 Jogar em Tempo Real
+Cada puzzle tem um tema e uma grelha de 4×4 letras. Arrasta o dedo pelas letras vizinhas, incluindo na diagonal, para formar as palavras escondidas. Também dá para tocar letra a letra e tocar de novo na última para confirmar.
 
-O jogo está disponível e pronto a jogar através do seguinte link:
+As casas são partilhadas entre palavras. Uma letra só se apaga quando já nenhuma palavra por descobrir passa por ela. Os pontos em baixo mostram quantas palavras faltam e o tamanho de cada uma.
 
-👉 [salada-two.vercel.app](https://salada-two.vercel.app)
+A dica acende uma letra do caminho de cada vez e custa 10 segundos. O melhor tempo fica guardado no dispositivo.
 
-## 🛠️ Tecnologias Utilizadas
-
-* **React / Next.js / Tailwind CSS:** Desenvolvido recorrendo às melhores práticas modernas de front-end para garantir reatividade e um design totalmente adaptável a computadores e dispositivos móveis.
-* **Gestão de Estado Complexo:** Lógica estruturada para controlo de tempo, deteção de palavras corretas, pontuação e estado do jogo.
-
-## 📦 Como Executar o Projeto Localmente
-
-### Passo 1: Clonar o repositório
-
-Execute o comando abaixo no seu terminal para descarregar o projeto:
+## Correr localmente
 
 ```bash
-git clone https://github.com/hugons/salada.git
+git clone git@github.com:hugons/asterismo.git
+cd asterismo
+npm install
+npm run dev
 ```
 
-### Passo 2: Entrar na pasta do projeto
+Abre em http://localhost:3000.
 
-Navegue para o diretório que acabou de ser criado:
+## Puzzles
 
-```bash
-cd salada
-```
+Os puzzles vivem em `data/puzzles/*.json` e o puzzle do dia roda por eles, mudando à meia-noite de Lisboa. O formato está em [`codebase-context.md`](codebase-context.md).
 
-### Passo 3: Executar
-
-Instale as dependências locais e inicie o servidor de desenvolvimento para rodar o jogo localmente no seu browser.
+Antes de cada build, `npm run validate` confirma que todos os puzzles estão certos. Se algum tiver erro, o build para.
 
 ---
 
-Desenvolvido por [Hugo Neves da Silva](https://linkedin.com/in/hugons).
+Feito por [Hugo Neves da Silva](https://linkedin.com/in/hugons).
