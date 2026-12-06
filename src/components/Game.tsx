@@ -1,206 +1,323 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { Puzzle } from '@/types/puzzle'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Puzzle, Word } from '@/types/puzzle'
 
 interface GameProps {
   puzzle: Puzzle
 }
 
+type Cell = [number, number]
+
+const fmt = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`
+const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1]
+const adjacent = (a: Cell, b: Cell) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) === 1
+
+function BackIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+      <path d="M15 5l-7 7 7 7" />
+    </svg>
+  )
+}
+
 export default function Game({ puzzle }: GameProps) {
-  const grid = puzzle.grid.split('\n').map(row => row.split(''))
-  const [foundWords, setFoundWords] = useState<Set<string>>(new Set())
-  const [currentPath, setCurrentPath] = useState<number[][]>([])
+  const grid = useMemo(() => puzzle.grid.split('\n').map(row => row.split('')), [puzzle.grid])
+  const size = puzzle.size
+  // Ordem estável para os slots, sem mexer nos dados recebidos.
+  const words = useMemo(
+    () => [...puzzle.words].sort((a, b) => b.display.length - a.display.length || a.display.localeCompare(b.display)),
+    [puzzle.words]
+  )
+  const storageKey = `newsalad-${puzzle.id}`
+
+  const [found, setFound] = useState<Set<string>>(new Set())
+  const [path, setPath] = useState<Cell[]>([])
+  const [bad, setBad] = useState(false)
   const [time, setTime] = useState(0)
-  const [gameWon, setGameWon] = useState(false)
-  const [bestTime, setBestTime] = useState<number | null>(null)
+  const [won, setWon] = useState(false)
+  const [best, setBest] = useState<number | null>(null)
+  const [record, setRecord] = useState<'novo' | 'primeiro' | null>(null)
+  const [hint, setHint] = useState<{ key: string; n: number; tick: number } | null>(null)
+  const [toast, setToast] = useState('')
+
+  const boardRef = useRef<HTMLDivElement>(null)
+  const slotsRef = useRef<HTMLDivElement>(null)
+  const drag = useRef<{ moved: boolean; last: Cell; confirm: boolean } | null>(null)
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setTime(t => t + 1)
-    }, 1000)
-    return () => clearInterval(interval)
-  }, [])
+    const stored = localStorage.getItem(storageKey)
+    if (stored) setBest(parseInt(stored))
+  }, [storageKey])
+
+  // O cronómetro para na vitória.
+  useEffect(() => {
+    if (won) return
+    const id = setInterval(() => setTime(t => t + 1), 1000)
+    return () => clearInterval(id)
+  }, [won])
 
   useEffect(() => {
-    if (foundWords.size === puzzle.words.length) {
-      setGameWon(true)
-      if (!bestTime || time < bestTime) {
-        setBestTime(time)
-        localStorage.setItem(`newsalad-${puzzle.id}`, time.toString())
-      }
-    }
-  }, [foundWords, puzzle.words.length, time, bestTime, puzzle.id])
+    if (!toast) return
+    const id = setTimeout(() => setToast(''), 1800)
+    return () => clearTimeout(id)
+  }, [toast])
 
-  useEffect(() => {
-    const stored = localStorage.getItem(`newsalad-${puzzle.id}`)
-    if (stored) {
-      setBestTime(parseInt(stored))
-    }
-  }, [puzzle.id])
+  // Uma casa só fica visível enquanto alguma palavra por encontrar ainda passa por ela.
+  const visible = (r: number, c: number) =>
+    puzzle.words.some(w => !found.has(w.key) && w.path.some(([pr, pc]) => pr === r && pc === c))
 
+  const inPath = (r: number, c: number) => path.some(p => p[0] === r && p[1] === c)
+  const letters = path.map(([r, c]) => grid[r][c]).join('')
 
-
-  const isInCurrentPath = (row: number, col: number) => {
-    return currentPath.some(([r, c]) => r === row && c === col)
+  // Aceita qualquer caminho válido que soletre uma palavra por encontrar, não só o do JSON.
+  const match = (p: Cell[]): Word | undefined => {
+    const w = p.map(([r, c]) => grid[r][c]).join('')
+    return puzzle.words.find(x => !found.has(x.key) && x.display === w)
   }
 
-  const isInFoundPath = (row: number, col: number) => {
-    for (const word of puzzle.words) {
-      if (foundWords.has(word.key)) {
-        if (word.path.some(([r, c]) => r === row && c === col)) {
-          return true
-        }
-      }
-    }
-    return false
+  const cellFromPoint = (x: number, y: number): Cell | null => {
+    const el = boardRef.current
+    if (!el) return null
+    const rect = el.getBoundingClientRect()
+    const pitch = rect.width / size
+    const c = Math.floor((x - rect.left) / pitch)
+    const r = Math.floor((y - rect.top) / pitch)
+    if (r < 0 || c < 0 || r >= size || c >= size) return null
+    // Só conta perto do centro, para as diagonais não apanharem a casa ao lado.
+    const cx = rect.left + (c + 0.5) * pitch
+    const cy = rect.top + (r + 0.5) * pitch
+    if (Math.hypot(x - cx, y - cy) > pitch * 0.38) return null
+    return visible(r, c) ? [r, c] : null
   }
 
-  const isLetterVisible = (row: number, col: number) => {
-    for (const word of puzzle.words) {
-      if (!foundWords.has(word.key)) {
-        if (word.path.some(([r, c]) => r === row && c === col)) {
-          return true
-        }
-      }
-    }
-    return false
+  const extend = (cell: Cell, current: Cell[]): Cell[] => {
+    if (current.length > 1 && same(cell, current[current.length - 2])) return current.slice(0, -1)
+    if (current.some(p => same(p, cell))) return current
+    if (current.length && !adjacent(cell, current[current.length - 1])) return current
+    return [...current, cell]
   }
 
-  const handleClick = (row: number, col: number) => {
-    const clickedCell = [row, col];
-    let newPath: number[][];
-    if (currentPath.length === 0) {
-      newPath = [clickedCell];
-    } else {
-      const lastCell = currentPath[currentPath.length - 1];
-      const isSameAsLast = lastCell[0] === row && lastCell[1] === col;
-      const isAdjacent = Math.abs(row - lastCell[0]) <= 1 && Math.abs(col - lastCell[1]) <= 1;
-      const indexOfClicked = currentPath.findIndex(([r, c]) => r === row && c === col);
-
-      if (isSameAsLast) {
-        // If the last cell is clicked again, remove it (backtrack)
-        newPath = currentPath.slice(0, -1);
-      } else if (indexOfClicked !== -1) {
-        // If an earlier cell in the path is clicked, truncate the path to that point
-        newPath = currentPath.slice(0, indexOfClicked + 1);
-      } else if (isAdjacent) {
-        // If adjacent and not already in path, add it
-        newPath = [...currentPath, clickedCell];
-      } else {
-        // Otherwise, start a new path
-        newPath = [clickedCell];
+  // Cada letra desfaz-se em partículas que voam para o seu ponto no slot.
+  const burst = (cells: Cell[], word: Word) => {
+    const board = boardRef.current
+    const slot = slotsRef.current?.querySelector(`[data-key="${word.key}"]`)
+    if (!board || !slot) return
+    const rect = board.getBoundingClientRect()
+    const pitch = rect.width / size
+    const dots = Array.from(slot.children) as HTMLElement[]
+    cells.forEach(([r, c], k) => {
+      const sx = rect.left + (c + 0.5) * pitch
+      const sy = rect.top + (r + 0.5) * pitch
+      const t = dots[k]?.getBoundingClientRect()
+      if (!t) return
+      const tx = t.left + t.width / 2
+      const ty = t.top + t.height / 2
+      for (let n = 0; n < 14; n++) {
+        const p = document.createElement('div')
+        p.className = 'particle'
+        document.body.appendChild(p)
+        const a = Math.random() * Math.PI * 2
+        const d = 10 + Math.random() * 26
+        const s = 0.6 + Math.random() * 1.2
+        p.animate(
+          [
+            { transform: `translate(${sx}px,${sy}px) scale(${s})`, opacity: 0 },
+            { transform: `translate(${sx + Math.cos(a) * d}px,${sy + Math.sin(a) * d}px) scale(${s})`, opacity: 1, offset: 0.25 },
+            { transform: `translate(${tx}px,${ty}px) scale(.4)`, opacity: 0.9 },
+          ],
+          { duration: 900 + Math.random() * 300, delay: k * 60 + n * 8, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' }
+        ).finished.then(() => p.remove(), () => p.remove())
       }
-    }
-
-    // Check if new path matches any word
-    const pathStr = newPath.map(([r, c]) => `${r},${c}`).join(';')
-    const wordLetters = newPath.map(([r, c]) => grid[r][c]).join('')
-    const matchedWord = puzzle.words.find(word => {
-      const wordPathStr = word.path.map(([r, c]) => `${r},${c}`).join(';')
-      return pathStr === wordPathStr && wordLetters === word.display
     })
-    if (matchedWord && !foundWords.has(matchedWord.key)) {
-      setFoundWords(prev => new Set([...prev, matchedWord.key]))
-      setCurrentPath([])
-    } else {
-      setCurrentPath(newPath)
-    }
-  };
-
-  const handleVerify = () => {
-    // Check if path matches any word
-    const pathStr = currentPath.map(([r, c]) => `${r},${c}`).join(';')
-    const wordLetters = currentPath.map(([r, c]) => grid[r][c]).join('')
-    const matchedWord = puzzle.words.find(word => {
-      const wordPathStr = word.path.map(([r, c]) => `${r},${c}`).join(';')
-      return pathStr === wordPathStr && wordLetters === word.display
-    })
-    if (matchedWord && !foundWords.has(matchedWord.key)) {
-      setFoundWords(prev => new Set([...prev, matchedWord.key]))
-    }
-    setCurrentPath([])
   }
 
-  const generateShareText = () => {
-    let grid = ''
-    for (let r = 0; r < puzzle.size; r++) {
-      for (let c = 0; c < puzzle.size; c++) {
-        grid += isInFoundPath(r, c) ? '🟢' : '⚪'
+  const submit = (p: Cell[]) => {
+    if (p.length < 2) {
+      setPath([])
+      return
+    }
+    const word = match(p)
+    if (!word) {
+      setBad(true)
+      if (navigator.vibrate) navigator.vibrate(60)
+      setTimeout(() => {
+        setBad(false)
+        setPath([])
+      }, 900)
+      return
+    }
+    burst(p, word)
+    setPath([])
+    setHint(h => (h?.key === word.key ? null : h))
+    const next = new Set(found).add(word.key)
+    setFound(next)
+    if (next.size === puzzle.words.length) {
+      setTimeout(() => {
+        setWon(true)
+        if (best === null || time < best) {
+          setRecord(best === null ? 'primeiro' : 'novo')
+          localStorage.setItem(storageKey, time.toString())
+        }
+      }, 1400)
+    }
+  }
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (bad) return
+    const cell = cellFromPoint(e.clientX, e.clientY)
+    if (!cell) return
+    boardRef.current?.setPointerCapture(e.pointerId)
+    // Toque: tocar outra vez na última letra confirma; tocar numa letra longe recomeça.
+    if (path.length && same(cell, path[path.length - 1])) {
+      drag.current = { moved: false, last: cell, confirm: true }
+      return
+    }
+    const start = path.length && !adjacent(cell, path[path.length - 1]) && !inPath(cell[0], cell[1]) ? [] : path
+    drag.current = { moved: false, last: cell, confirm: false }
+    setPath(extend(cell, start))
+  }
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    if (!d) return
+    const cell = cellFromPoint(e.clientX, e.clientY)
+    if (!cell || same(cell, d.last)) return
+    d.moved = true
+    d.last = cell
+    setPath(p => extend(cell, p))
+  }
+
+  const onPointerUp = () => {
+    const d = drag.current
+    drag.current = null
+    if (!d) return
+    if (d.moved || d.confirm) submit(path)
+  }
+
+  // Dica progressiva: cada toque acende mais uma letra do caminho e custa 10 segundos.
+  const onHint = () => {
+    const word = words.find(w => !found.has(w.key))
+    if (!word) return
+    const n = hint?.key === word.key ? Math.min(hint.n + 1, word.path.length - 1) : 0
+    setHint({ key: word.key, n, tick: Date.now() })
+    setTime(t => t + 10)
+    setToast('Dica · +10 segundos')
+  }
+
+  const hinted = (r: number, c: number) => {
+    if (!hint) return false
+    const w = puzzle.words.find(x => x.key === hint.key)
+    return !!w && w.path.slice(0, hint.n + 1).some(([pr, pc]) => pr === r && pc === c)
+  }
+
+  const share = async () => {
+    const text = `Asterismo · ${puzzle.title}\n✦ ${fmt(time)} ✦\n${'●'.repeat(puzzle.words.length)}`
+    try {
+      if (navigator.share) await navigator.share({ title: 'Asterismo', text })
+      else {
+        await navigator.clipboard.writeText(text)
+        setToast('Copiado')
       }
-      grid += '\n'
-    }
-    return `New Salad - ${puzzle.title}\n${grid}Tempo: ${Math.floor(time / 60)}:${(time % 60).toString().padStart(2, '0')}`
+    } catch {}
   }
 
-  const handleShare = () => {
-    const text = generateShareText()
-    if (navigator.share) {
-      navigator.share({
-        title: 'New Salad',
-        text: text,
-      })
-    } else {
-      navigator.clipboard.writeText(text).then(() => {
-        alert('Resultado copiado para a área de transferência!')
-      })
-    }
-  }
+  const pct = (i: number) => `${((i + 0.5) / size) * 100}%`
+  const points = path.map(([r, c]) => `${(c + 0.5) * 100},${(r + 0.5) * 100}`).join(' ')
 
-  const handleHint = () => {
-    const unfound = puzzle.words.find(word => !foundWords.has(word.key))
-    if (unfound) {
-      alert(`Primeira letra: ${unfound.display[0]}`)
-    }
+  if (won) {
+    return (
+      <main className="screen">
+        <div className="top">
+          <Link href="/" className="icon-btn" aria-label="Voltar ao início"><BackIcon /></Link>
+        </div>
+        <div className="spacer" />
+        <p className="meta center">Constelação completa</p>
+        <p className="big-time">{fmt(time)}</p>
+        <p className="meta center accent">
+          {record === 'novo' && best !== null
+            ? `Novo recorde · −${fmt(best - time)}`
+            : record === 'primeiro'
+            ? 'Primeiro recorde'
+            : best !== null
+            ? `Recorde · ${fmt(best)}`
+            : ''}
+        </p>
+        <div className="slots slots-win">
+          {words.map(w => (
+            <div key={w.key} className="slot">
+              {w.display.split('').map((l, i) => <i key={i} className="lit">{l}</i>)}
+            </div>
+          ))}
+        </div>
+        <div className="spacer" />
+        <button className="pill" onClick={share}>Partilhar</button>
+        <Link href="/catalogo" className="pill ghost">Ir ao catálogo</Link>
+        <div className={`toast ${toast ? 'show' : ''}`}>{toast}</div>
+      </main>
+    )
   }
 
   return (
-    <div className="p-4 game-background">
-      <h1 className="text-2xl font-bold mb-4">{puzzle.title}</h1>
-      <div className="mb-4">Tempo: {Math.floor(time / 60)}:{(time % 60).toString().padStart(2, '0')}</div>
-      <div className="mb-4">Melhor tempo: {bestTime ? `${Math.floor(bestTime / 60)}:${(bestTime % 60).toString().padStart(2, '0')}` : 'N/A'}</div>
-      <div className="flex justify-center">
-        <div className="game-grid" style={{ gridTemplateColumns: `repeat(${puzzle.size}, 70px)` }}>
-        {grid.map((row, r) =>
-          row.map((letter, c) => (
-            <div
-              id={`${r}-${c}`}
-              key={`${r}-${c}`}
-              className={`border cursor-pointer select-none transition-opacity duration-2000 ${
-                isInCurrentPath(r, c) ? 'bg-seafoam' : /* Use a more distinct blue for selected cells */
-                'bg-cellbg' /* Use custom class for default cell background */
-              } ${!isLetterVisible(r, c) ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-              onClick={(e) => { e.preventDefault(); handleClick(r, c); }}
-            >
-              <span>{letter}</span>
-            </div>
-          ))
-        )}
-        </div>
+    <main className="screen">
+      <div className="top">
+        <Link href="/" className="icon-btn" aria-label="Voltar ao início"><BackIcon /></Link>
+        <span className="meta" aria-label="Tempo">{fmt(time)}</span>
+        <button className="icon-btn" onClick={onHint} aria-label="Dica">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+            <path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z" />
+          </svg>
+        </button>
       </div>
 
-      <div className="mb-4">
-        <h2 className="text-xl font-bold">Palavras:</h2>
-        <div className="grid grid-cols-2 gap-2">
-          {puzzle.words
-            .sort((a, b) => a.display.localeCompare(b.display))
-            .map(word => (
-              <div key={word.key} className="flex items-center">
-                <span className="mr-2">{word.display.length} letras:</span>
-                <span className={foundWords.has(word.key) ? 'text-green-600 font-bold' : 'text-gray-400'}>
-                  {foundWords.has(word.key) ? word.display : '_'.repeat(word.display.length)}
-                </span>
+      <h1 className="theme">{puzzle.title}</h1>
+      <p className={`word ${bad ? 'bad' : ''}`} aria-live="polite">{letters}</p>
+      <p className={`msg ${bad ? 'show' : ''}`}>Essa palavra não está no céu</p>
+
+      <div className="spacer" />
+      <div
+        ref={boardRef}
+        className={`board ${bad ? 'shake' : ''}`}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={() => { drag.current = null; setPath([]) }}
+      >
+        <svg viewBox={`0 0 ${size * 100} ${size * 100}`} aria-hidden="true">
+          <defs>
+            <filter id="glow"><feGaussianBlur stdDeviation="4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+          </defs>
+          {path.length > 1 && (
+            <polyline points={points} fill="none" stroke={bad ? '#ff6b8a' : '#7fe3ff'} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" filter="url(#glow)" />
+          )}
+        </svg>
+        {grid.map((row, r) =>
+          row.map((letter, c) => {
+            const on = inPath(r, c)
+            return (
+              <div
+                key={`${r}-${c}`}
+                className={`cell ${on ? (bad ? 'bad' : 'on') : ''} ${visible(r, c) ? '' : 'gone'} ${hinted(r, c) && !on ? 'hint' : ''}`}
+                style={{ left: pct(c), top: pct(r) }}
+              >
+                {letter}
               </div>
-            ))}
-        </div>
-        <button onClick={handleHint} className="mt-4 bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded">Dica</button>
+            )
+          })
+        )}
       </div>
-      {gameWon && (
-        <div>
-          <div className="text-green-600 font-bold">Parabéns! Completaste o puzzle em {Math.floor(time / 60)}:{(time % 60).toString().padStart(2, '0')}</div>
-          <button onClick={handleShare} className="mt-4 bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">Partilhar</button>
-        </div>
-      )}
-    </div>
+      <div className="spacer" />
+
+      <div className="slots" ref={slotsRef}>
+        {words.map(w => (
+          <div key={w.key} className="slot" data-key={w.key} aria-label={found.has(w.key) ? w.display : `${w.display.length} letras`}>
+            {w.display.split('').map((l, i) => (found.has(w.key) ? <i key={i} className="lit">{l}</i> : <i key={i} />))}
+          </div>
+        ))}
+      </div>
+      <p className="meta center foot">{found.size} de {puzzle.words.length}{best !== null ? ` · recorde ${fmt(best)}` : ''}</p>
+      <div className={`toast ${toast ? 'show' : ''}`}>{toast}</div>
+    </main>
   )
 }
