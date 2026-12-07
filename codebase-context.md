@@ -55,6 +55,7 @@ asterismo/
 - **Validação:** aceita qualquer caminho válido que soletre uma palavra por encontrar, não só o `path` do JSON.
 - **Dica:** acende progressivamente o `path` da primeira palavra por encontrar. Soma 10 s.
 - **Puzzle do dia:** dias desde 1970 na hora de Lisboa, módulo do número de puzzles (ordenados por id).
+- **Cronómetro:** para na vitória e enquanto a app ou o separador não estão visíveis (`document.hidden`).
 - **Recordes:** `localStorage` com a chave `newsalad-<id>`. Ficou o nome antigo para não se perderem os tempos já guardados.
 
 ## Comandos

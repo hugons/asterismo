@@ -120,6 +120,7 @@ body {
 .slot i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); font-style: normal; transition: .4s; }
 .slot i.lit.peek { color: #ffe08a; text-shadow: 0 0 10px #ffe08a88; }
 .slot i.lit { width: auto; height: auto; background: none; font: 400 12px Inter, sans-serif; color: var(--cy); text-shadow: 0 0 10px #7fe3ff; }
+.slot .count { margin-left: 3px; font: 300 10px Inter, sans-serif; letter-spacing: .05em; color: var(--mute); }
 .foot { margin-top: 20px; }
 
 .particle {
