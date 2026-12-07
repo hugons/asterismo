@@ -5,48 +5,49 @@
   "title": "Fado e Lisboa",
   "theme": "Lisboa",
   "size": 4,
-  "grid": "CAMA\nOINM\nRJTO\nEARU",
+  "grid": "RIAL\nARAI\nUOMR\nRODA",
   "words": [
     {
-      "key": "manjerico",
-      "display": "MANJERICO",
-      "clue": "Vem num vaso com uma quadra, nos Santos Populares",
-      "path": [[0,2],[0,1],[1,2],[2,1],[3,0],[2,0],[1,1],[0,0],[1,0]
+      "key": "miradouro",
+      "display": "MIRADOURO",
+      "clue": "Onde se vê Lisboa lá de cima",
+      "path": [[2,2],[1,3],[2,3],[3,3],[3,2],[2,1],[2,0],[3,0],[3,1]
       ]
     },
     {
       "key": "mouraria",
       "display": "MOURARIA",
       "clue": "O bairro da Severa",
-      "path": [[1,3],[2,3],[3,3],[3,2],[3,1],[2,0],[1,1],[0,1]
+      "path": [[2,2],[2,1],[2,0],[1,1],[1,0],[0,0],[0,1],[0,2]
       ]
     },
     {
-      "key": "cantar",
-      "display": "CANTAR",
-      "clue": "O que o fadista faz, de xaile ou olhos fechados",
-      "path": [[0,0],[0,1],[1,2],[2,2],[3,1],[2,0]
+      "key": "arraial",
+      "display": "ARRAIAL",
+      "clue": "Festa de junho, com sardinhas e manjericos",
+      "path": [[1,2],[1,1],[0,0],[1,0],[0,1],[0,2],[0,3]
       ]
     },
     {
-      "key": "canto",
-      "display": "CANTO",
-      "clue": "Esquina, ou aquilo que sai da voz",
-      "path": [[0,0],[0,1],[1,2],[2,2],[2,3]
+      "key": "amalia",
+      "display": "AMALIA",
+      "name": "AMÁLIA",
+      "clue": "A voz maior do fado",
+      "path": [[3,3],[2,2],[1,2],[0,3],[1,3],[0,2]
       ]
     },
     {
       "key": "amor",
       "display": "AMOR",
       "clue": "O tema de quase todos os fados",
-      "path": [[0,3],[1,3],[2,3],[3,2]
+      "path": [[3,3],[2,2],[2,1],[1,1]
       ]
     },
     {
-      "key": "rio",
-      "display": "RIO",
-      "clue": "O Tejo, visto de um miradouro",
-      "path": [[2,0],[1,1],[1,0]
+      "key": "dor",
+      "display": "DOR",
+      "clue": "O fado canta-a, mas não a cura",
+      "path": [[3,2],[2,1],[1,1]
       ]
     }
   ]
