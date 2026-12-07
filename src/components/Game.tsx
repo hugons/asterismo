@@ -30,9 +30,9 @@ function BackIcon() {
 export default function Game({ puzzle, aviso = false }: GameProps) {
   const grid = useMemo(() => puzzle.grid.split('\n').map(row => row.split('')), [puzzle.grid])
   const size = puzzle.size
-  // Ordem estável para os slots, sem mexer nos dados recebidos.
+  // Slots por ordem alfabética da palavra, sem mexer nos dados recebidos.
   const words = useMemo(
-    () => [...puzzle.words].sort((a, b) => b.display.length - a.display.length || a.display.localeCompare(b.display)),
+    () => [...puzzle.words].sort((a, b) => a.display.localeCompare(b.display, 'pt')),
     [puzzle.words]
   )
   const storageKey = `newsalad-${puzzle.id}`
@@ -44,12 +44,37 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
   const [won, setWon] = useState(false)
   const [best, setBest] = useState<number | null>(null)
   const [record, setRecord] = useState<'novo' | 'primeiro' | null>(null)
-  const [hint, setHint] = useState<{ key: string; n: number; tick: number } | null>(null)
+  // Dica por palavra: stage 1 = 1.ª letra no slot, 2 = pista (se houver), depois uma letra do caminho por toque.
+  const [hint, setHint] = useState<{ key: string; stage: number } | null>(null)
   const [toast, setToast] = useState('')
 
   const boardRef = useRef<HTMLDivElement>(null)
   const slotsRef = useRef<HTMLDivElement>(null)
   const drag = useRef<{ moved: boolean; last: Cell; confirm: boolean } | null>(null)
+  // Caminho atual e submit mais recente, para os temporizadores não lerem valores antigos.
+  const pathRef = useRef<Cell[]>([])
+  const submitRef = useRef<(p: Cell[]) => void>(() => {})
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const setSel = (p: Cell[]) => {
+    pathRef.current = p
+    setPath(p)
+  }
+  const clearPending = () => {
+    if (pending.current) clearTimeout(pending.current)
+    pending.current = null
+  }
+  // Espera antes de validar: 1 s se já é uma palavra certa (toque), 3 s se não é, para dar tempo de explorar.
+  const schedule = (ms: number) => {
+    clearPending()
+    pending.current = setTimeout(() => {
+      pending.current = null
+      const p = pathRef.current
+      if (p.length < 2) setSel([])
+      else submitRef.current(p)
+    }, ms)
+  }
+  useEffect(() => clearPending, [])
 
   useEffect(() => {
     const stored = localStorage.getItem(storageKey)
@@ -139,8 +164,9 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
   }
 
   const submit = (p: Cell[]) => {
+    clearPending()
     if (p.length < 2) {
-      setPath([])
+      setSel([])
       return
     }
     const word = match(p)
@@ -149,12 +175,12 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
       if (navigator.vibrate) navigator.vibrate(60)
       setTimeout(() => {
         setBad(false)
-        setPath([])
+        setSel([])
       }, 900)
       return
     }
     burst(p, word)
-    setPath([])
+    setSel([])
     setHint(h => (h?.key === word.key ? null : h))
     const next = new Set(found).add(word.key)
     setFound(next)
@@ -169,19 +195,24 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
     }
   }
 
+  submitRef.current = submit
+
   const onPointerDown = (e: React.PointerEvent) => {
     if (bad) return
     const cell = cellFromPoint(e.clientX, e.clientY)
     if (!cell) return
+    clearPending()
     boardRef.current?.setPointerCapture(e.pointerId)
-    // Toque: tocar outra vez na última letra confirma; tocar numa letra longe recomeça.
-    if (path.length && same(cell, path[path.length - 1])) {
+    const cur = pathRef.current
+    // Começar na última letra deixa continuar a seleção (por arrasto) ou confirmá-la (por toque).
+    if (cur.length && same(cell, cur[cur.length - 1])) {
       drag.current = { moved: false, last: cell, confirm: true }
       return
     }
-    const start = path.length && !adjacent(cell, path[path.length - 1]) && !inPath(cell[0], cell[1]) ? [] : path
+    // Tocar numa letra longe da seleção recomeça.
+    const start = cur.length && !adjacent(cell, cur[cur.length - 1]) && !inPath(cell[0], cell[1]) ? [] : cur
     drag.current = { moved: false, last: cell, confirm: false }
-    setPath(extend(cell, start))
+    setSel(extend(cell, start))
   }
 
   const onPointerMove = (e: React.PointerEvent) => {
@@ -191,34 +222,47 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
     if (!cell || same(cell, d.last)) return
     d.moved = true
     d.last = cell
-    setPath(p => extend(cell, p))
+    setSel(extend(cell, pathRef.current))
   }
 
   const onPointerUp = () => {
     const d = drag.current
     drag.current = null
     if (!d) return
-    if (d.moved || d.confirm) submit(path)
+    const p = pathRef.current
+    if (d.confirm && !d.moved) return submit(p)
+    if (match(p)) {
+      // Arrasto: aceita logo. Toque: aceita sozinho ao fim de 1 s, se não vier outra letra.
+      if (d.moved) submit(p)
+      else schedule(1000)
+      return
+    }
+    // Ainda não é palavra: pode estar a explorar. Só dá erro ao fim de 3 s sem mexer.
+    schedule(3000)
   }
 
-  // Dica progressiva, 10 segundos cada: a primeira mostra a pista da palavra (se houver),
-  // as seguintes acendem mais uma letra do caminho. n = -1 quer dizer só a pista.
+  // Quantas letras do caminho a dica já acendeu na grelha.
+  const litCount = (w: Word, stage: number) => Math.max(0, stage - (w.clue ? 2 : 1))
+
+  // Dica progressiva na 1.ª palavra por encontrar da lista, 10 segundos cada toque:
+  // 1.ª letra no slot, depois a pista (se houver), depois as letras do caminho, uma por toque.
   const onHint = () => {
     const word = words.find(w => !found.has(w.key))
     if (!word) return
-    const n = hint?.key === word.key ? Math.min(hint.n + 1, word.path.length - 1) : word.clue ? -1 : 0
-    setHint({ key: word.key, n, tick: Date.now() })
+    const prev = hint?.key === word.key ? hint.stage : 0
+    const max = (word.clue ? 2 : 1) + word.path.length
+    if (prev >= max) return setToast('Já não há mais dicas para esta palavra')
+    const stage = prev + 1
+    setHint({ key: word.key, stage })
     setTime(t => t + 10)
-    setToast(n === -1 ? 'Pista · +10 segundos' : 'Dica · +10 segundos')
+    setToast(stage === 1 ? 'Primeira letra · +10 segundos' : stage === 2 && word.clue ? 'Pista · +10 segundos' : 'Dica · +10 segundos')
   }
 
-  const clue = hint && !found.has(hint.key) ? puzzle.words.find(x => x.key === hint.key)?.clue : undefined
+  const hintWord = hint && !found.has(hint.key) ? puzzle.words.find(x => x.key === hint.key) : undefined
+  const clue = hintWord && hint && hint.stage >= 2 ? hintWord.clue : undefined
 
-  const hinted = (r: number, c: number) => {
-    if (!hint) return false
-    const w = puzzle.words.find(x => x.key === hint.key)
-    return !!w && w.path.slice(0, hint.n + 1).some(([pr, pc]) => pr === r && pc === c)
-  }
+  const hinted = (r: number, c: number) =>
+    !!hintWord && !!hint && hintWord.path.slice(0, litCount(hintWord, hint.stage)).some(([pr, pc]) => pr === r && pc === c)
 
   const share = async () => {
     const text = `Asterismo Nº ${puzzle.number} · ${puzzle.title}\n✦ ${fmt(time)} ✦\n${'●'.repeat(puzzle.words.length)}`
@@ -283,7 +327,7 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
       {aviso && <p className="aviso">Ainda não há puzzle para hoje. O próximo vem a caminho.</p>}
       <p className={`word ${bad ? 'bad' : ''}`} aria-live="polite">{letters}</p>
       <p className={`msg ${bad ? 'show' : ''}`}>Essa palavra não está no céu</p>
-      <p className={`clue ${clue ? 'show' : ''}`} aria-live="polite">{clue && `${[...(words.find(w => w.key === hint?.key)?.display ?? '')].length} letras · ${clue}`}</p>
+      <p className={`clue ${clue ? 'show' : ''}`} aria-live="polite">{clue && hintWord && `${hintWord.display.length} letras · ${clue}`}</p>
 
       <div className="spacer" />
       <div
@@ -292,7 +336,7 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
-        onPointerCancel={() => { drag.current = null; setPath([]) }}
+        onPointerCancel={() => { drag.current = null; clearPending(); setSel([]) }}
       >
         <svg viewBox={`0 0 ${size * 100} ${size * 100}`} aria-hidden="true">
           <defs>
@@ -322,7 +366,11 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
       <div className="slots" ref={slotsRef}>
         {words.map(w => (
           <div key={w.key} className="slot" data-key={w.key} aria-label={found.has(w.key) ? shown(w) : `${w.display.length} letras`}>
-            {[...shown(w)].map((l, i) => (found.has(w.key) ? <i key={i} className="lit">{l}</i> : <i key={i} />))}
+            {[...shown(w)].map((l, i) =>
+              found.has(w.key) ? <i key={i} className="lit">{l}</i>
+              : i === 0 && hint?.key === w.key ? <i key={i} className="lit peek">{l}</i>
+              : <i key={i} />
+            )}
           </div>
         ))}
       </div>

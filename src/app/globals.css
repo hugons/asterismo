@@ -11,17 +11,22 @@
   --line: #2c3660;
 }
 
-html, body { min-height: 100%; }
+/* O html leva a cor de base, para o Safari pintar a barra de estado, o fundo e o "elástico" do scroll sem faixas claras. */
+html { min-height: 100%; background: #05060d; }
 
 body {
+  min-height: 100dvh;
   font-family: 'Inter', system-ui, sans-serif;
   color: #d8e2ff;
-  background: radial-gradient(120% 80% at 50% 0%, #1b2340 0%, #0a0d1c 60%, #05060d 100%) fixed;
+  background: #05060d;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   -webkit-user-select: none;
 }
 
+.stars, .sky { position: fixed; inset: 0; pointer-events: none; }
+/* Gradiente numa camada fixa: o background-attachment: fixed não funciona no iOS. */
+.sky { z-index: -1; background: radial-gradient(120% 80% at 50% 0%, #1b2340 0%, #0a0d1c 60%, #05060d 100%); }
 .stars {
   position: fixed;
   inset: 0;
@@ -113,6 +118,7 @@ body {
 .slots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
 .slot { display: flex; gap: 7px; align-items: center; height: 16px; }
 .slot i { width: 6px; height: 6px; border-radius: 50%; background: var(--line); font-style: normal; transition: .4s; }
+.slot i.lit.peek { color: #ffe08a; text-shadow: 0 0 10px #ffe08a88; }
 .slot i.lit { width: auto; height: auto; background: none; font: 400 12px Inter, sans-serif; color: var(--cy); text-shadow: 0 0 10px #7fe3ff; }
 .foot { margin-top: 20px; }
 
