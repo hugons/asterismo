@@ -1,0 +1,54 @@
+{
+  "id": "diz-o-povo",
+  "number": 11,
+  "date": "2026-12-14",
+  "title": "Diz o Povo",
+  "theme": "Ditados",
+  "size": 4,
+  "grid": "DAOP\nNOPA\nHARS\nNISO",
+  "words": [
+    {
+      "key": "andorinha",
+      "display": "ANDORINHA",
+      "clue": "Uma ___ não faz a primavera",
+      "path": [[0,1],[1,0],[0,0],[1,1],[2,2],[3,1],[3,0],[2,0],[2,1]
+      ]
+    },
+    {
+      "key": "passaro",
+      "display": "PASSARO",
+      "name": "PÁSSARO",
+      "clue": "Mais vale um ___ na mão do que dois a voar",
+      "path": [[1,2],[1,3],[2,3],[3,2],[2,1],[2,2],[1,1]
+      ]
+    },
+    {
+      "key": "papo",
+      "display": "PAPO",
+      "clue": "Grão a grão enche a galinha o ___",
+      "path": [[1,2],[1,3],[0,3],[0,2]
+      ]
+    },
+    {
+      "key": "rosa",
+      "display": "ROSA",
+      "clue": "Não há ___ sem espinhos",
+      "path": [[2,2],[3,3],[2,3],[1,3]
+      ]
+    },
+    {
+      "key": "sapo",
+      "display": "SAPO",
+      "clue": "Engolir um ___",
+      "path": [[3,2],[2,1],[1,2],[0,2]
+      ]
+    },
+    {
+      "key": "pano",
+      "display": "PANO",
+      "clue": "Ter ___ para mangas",
+      "path": [[1,2],[0,1],[1,0],[1,1]
+      ]
+    }
+  ]
+}
