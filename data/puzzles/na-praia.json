@@ -1,0 +1,54 @@
+{
+  "id": "na-praia",
+  "number": 10,
+  "date": "2026-12-13",
+  "title": "Na Praia",
+  "theme": "Praia",
+  "size": 4,
+  "grid": "OJGO\nEUNA\nELDR\nSCAE",
+  "words": [
+    {
+      "key": "caranguejo",
+      "display": "CARANGUEJO",
+      "clue": "Anda de lado entre as rochas",
+      "path": [[3,1],[3,2],[2,3],[1,3],[1,2],[0,2],[1,1],[1,0],[0,1],[0,0]
+      ]
+    },
+    {
+      "key": "escaldao",
+      "display": "ESCALDAO",
+      "name": "ESCALDÃO",
+      "clue": "O que fica de quem não pôs protetor",
+      "path": [[2,0],[3,0],[3,1],[3,2],[2,1],[2,2],[1,3],[0,3]
+      ]
+    },
+    {
+      "key": "areal",
+      "display": "AREAL",
+      "clue": "A areia toda, de ponta a ponta",
+      "path": [[1,3],[2,3],[3,3],[3,2],[2,1]
+      ]
+    },
+    {
+      "key": "nadar",
+      "display": "NADAR",
+      "clue": "O que se faz depois de molhar os pés",
+      "path": [[1,2],[1,3],[2,2],[3,2],[2,3]
+      ]
+    },
+    {
+      "key": "onda",
+      "display": "ONDA",
+      "clue": "Vem, rebenta e volta",
+      "path": [[0,3],[1,2],[2,2],[1,3]
+      ]
+    },
+    {
+      "key": "duna",
+      "display": "DUNA",
+      "clue": "Monte de areia que o vento muda de sítio",
+      "path": [[2,2],[1,1],[1,2],[1,3]
+      ]
+    }
+  ]
+}

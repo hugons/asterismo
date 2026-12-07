@@ -1,0 +1,53 @@
+{
+  "id": "doces-portugueses",
+  "number": 9,
+  "date": "2026-12-12",
+  "title": "Doces Portugueses",
+  "theme": "Doces",
+  "size": 4,
+  "grid": "OHDA\nNASA\nIOML\nBLAE",
+  "words": [
+    {
+      "key": "malasada",
+      "display": "MALASADA",
+      "clue": "Frita e açucarada, vem dos Açores",
+      "path": [[2,2],[3,2],[2,3],[1,3],[1,2],[0,3],[0,2],[1,1]
+      ]
+    },
+    {
+      "key": "bolinho",
+      "display": "BOLINHO",
+      "clue": "Pequeno bolo; o de bacalhau não conta",
+      "path": [[3,0],[2,1],[3,1],[2,0],[1,0],[0,1],[0,0]
+      ]
+    },
+    {
+      "key": "salame",
+      "display": "SALAME",
+      "clue": "De chocolate e bolacha, mas tem nome de enchido",
+      "path": [[1,2],[1,3],[2,3],[3,2],[2,2],[3,3]
+      ]
+    },
+    {
+      "key": "sonho",
+      "display": "SONHO",
+      "clue": "Frito no Natal, tem nome de coisa que se tem a dormir",
+      "path": [[1,2],[2,1],[1,0],[0,1],[0,0]
+      ]
+    },
+    {
+      "key": "bola",
+      "display": "BOLA",
+      "clue": "De Berlim, com creme, na praia",
+      "path": [[3,0],[2,1],[3,1],[3,2]
+      ]
+    },
+    {
+      "key": "mel",
+      "display": "MEL",
+      "clue": "Dá nome ao bolo da Madeira",
+      "path": [[2,2],[3,3],[2,3]
+      ]
+    }
+  ]
+}
