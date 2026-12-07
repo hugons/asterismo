@@ -251,7 +251,7 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
     if (!word) return
     const prev = hint?.key === word.key ? hint.stage : 0
     const max = (word.clue ? 2 : 1) + word.path.length
-    if (prev >= max) return setToast('Já não há mais dicas para esta palavra')
+    if (prev >= max) return setToast('Não há mais dicas')
     const stage = prev + 1
     setHint({ key: word.key, stage })
     setTime(t => t + 10)
