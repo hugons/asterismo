@@ -1,0 +1,55 @@
+{
+  "id": "astronomia",
+  "number": 7,
+  "date": "2026-12-10",
+  "title": "Olhar o Céu",
+  "theme": "Astronomia",
+  "size": 4,
+  "grid": "RETI\nARLP\nNSUA\nOACJ",
+  "words": [
+    {
+      "key": "translacao",
+      "display": "TRANSLACAO",
+      "name": "TRANSLAÇÃO",
+      "clue": "O movimento da Terra à volta do Sol",
+      "path": [[0,2],[1,1],[1,0],[2,0],[2,1],[1,2],[2,3],[3,2],[3,1],[3,0]
+      ]
+    },
+    {
+      "key": "jupiter",
+      "display": "JUPITER",
+      "name": "JÚPITER",
+      "clue": "O maior planeta do Sistema Solar",
+      "path": [[3,3],[2,2],[1,3],[0,3],[0,2],[0,1],[0,0]
+      ]
+    },
+    {
+      "key": "pulsar",
+      "display": "PULSAR",
+      "clue": "Estrela de neutrões que pisca como um farol",
+      "path": [[1,3],[2,2],[1,2],[2,1],[1,0],[0,0]
+      ]
+    },
+    {
+      "key": "urano",
+      "display": "URANO",
+      "clue": "O planeta que gira deitado",
+      "path": [[2,2],[1,1],[1,0],[2,0],[3,0]
+      ]
+    },
+    {
+      "key": "terra",
+      "display": "TERRA",
+      "clue": "O terceiro a contar do Sol, e é a nossa casa",
+      "path": [[0,2],[0,1],[0,0],[1,1],[1,0]
+      ]
+    },
+    {
+      "key": "lua",
+      "display": "LUA",
+      "clue": "Muda de fase todas as semanas",
+      "path": [[1,2],[2,2],[2,3]
+      ]
+    }
+  ]
+}

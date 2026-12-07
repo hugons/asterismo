@@ -1,0 +1,56 @@
+{
+  "id": "supermercado",
+  "number": 8,
+  "date": "2026-12-11",
+  "title": "No Supermercado",
+  "theme": "Supermercado",
+  "size": 4,
+  "grid": "AIMO\nXORE\nIACP\nEPAO",
+  "words": [
+    {
+      "key": "promocao",
+      "display": "PROMOCAO",
+      "name": "PROMOÇÃO",
+      "clue": "Leve dois, pague um",
+      "path": [[2,3],[1,2],[0,3],[0,2],[1,1],[2,2],[3,2],[3,3]
+      ]
+    },
+    {
+      "key": "peixaria",
+      "display": "PEIXARIA",
+      "clue": "A secção do cheiro a mar",
+      "path": [[3,1],[3,0],[2,0],[1,0],[2,1],[1,2],[0,1],[0,0]
+      ]
+    },
+    {
+      "key": "caixa",
+      "display": "CAIXA",
+      "clue": "Onde se paga, no fim da fila",
+      "path": [[2,2],[2,1],[2,0],[1,0],[0,0]
+      ]
+    },
+    {
+      "key": "preco",
+      "display": "PRECO",
+      "name": "PREÇO",
+      "clue": "Está na etiqueta",
+      "path": [[2,3],[1,2],[1,3],[2,2],[1,1]
+      ]
+    },
+    {
+      "key": "pera",
+      "display": "PERA",
+      "clue": "Rocha é a mais portuguesa",
+      "path": [[2,3],[1,3],[1,2],[2,1]
+      ]
+    },
+    {
+      "key": "pao",
+      "display": "PAO",
+      "name": "PÃO",
+      "clue": "Fresquinho, ao balcão da padaria",
+      "path": [[3,1],[2,1],[1,1]
+      ]
+    }
+  ]
+}
