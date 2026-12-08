@@ -81,10 +81,12 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
     if (stored) setBest(parseInt(stored))
   }, [storageKey])
 
-  // O cronómetro para na vitória.
+  // O cronómetro para na vitória e enquanto a app ou o separador não estão visíveis.
   useEffect(() => {
     if (won) return
-    const id = setInterval(() => setTime(t => t + 1), 1000)
+    const id = setInterval(() => {
+      if (!document.hidden) setTime(t => t + 1)
+    }, 1000)
     return () => clearInterval(id)
   }, [won])
 
@@ -371,6 +373,7 @@ export default function Game({ puzzle, aviso = false }: GameProps) {
               : i === 0 && hint?.key === w.key ? <i key={i} className="lit peek">{l}</i>
               : <i key={i} />
             )}
+            {!found.has(w.key) && <span className="count" aria-hidden="true">({w.display.length})</span>}
           </div>
         ))}
       </div>
